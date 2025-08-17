@@ -1,0 +1,502 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Order Management System API",
+        "description": "API 文件 - 支援 CRUD、匯入、匯出等功能",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000"
+        }
+    ],
+    "paths": {
+        "/api/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "取得訂單列表",
+                "operationId": "955bb77a45ae173a485fadb8befed93f",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "分頁頁碼",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "channel_id",
+                        "in": "query",
+                        "description": "銷售渠道 id，1: momo，2: amazon，3: hktvmail",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                1,
+                                2,
+                                3
+                            ]
+                        }
+                    },
+                    {
+                        "name": "recipient_name",
+                        "in": "query",
+                        "description": "收件人名稱",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order_date_from",
+                        "in": "query",
+                        "description": "搜尋訂單日期（起始日）",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-02"
+                        }
+                    },
+                    {
+                        "name": "order_date_to",
+                        "in": "query",
+                        "description": "搜尋訂單日期（結束日）",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-06"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "訂單中的出貨單帶有特定狀態",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "shipped",
+                                "cancelled"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功取得訂單列表"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "建立訂單",
+                "operationId": "2123ba58dadb22bd6f2c8081af562230",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "channel_id": {
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3
+                                        ]
+                                    },
+                                    "order_number": {
+                                        "type": "string"
+                                    },
+                                    "order_date": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "recipient": {
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "phone": {
+                                                "type": "string"
+                                            },
+                                            "address": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "shipments": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "shipment_number": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pending",
+                                                        "shipped",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "product_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "sku": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unit_price": {
+                                                                "type": "number",
+                                                                "format": "float"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "訂單建立成功"
+                    },
+                    "422": {
+                        "description": "驗證失敗"
+                    }
+                }
+            }
+        },
+        "/api/orders/{id}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "取得單筆訂單資訊",
+                "operationId": "88d27387b1e409e075c18609d4a0c300",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "訂單 ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功取得訂單"
+                    },
+                    "404": {
+                        "description": "找不到訂單"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "更新訂單",
+                "operationId": "38a1b85e8294795a1b0dc438a36e319f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "channel_id": {
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3
+                                        ]
+                                    },
+                                    "order_number": {
+                                        "type": "string"
+                                    },
+                                    "order_date": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "recipient": {
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "phone": {
+                                                "type": "string"
+                                            },
+                                            "address": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "shipments": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "shipment_number": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "pending",
+                                                        "shipped",
+                                                        "cancelled"
+                                                    ]
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "product_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "sku": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unit_price": {
+                                                                "type": "number",
+                                                                "format": "float"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "訂單更新成功"
+                    },
+                    "404": {
+                        "description": "找不到訂單"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "刪除訂單（軟刪除）",
+                "operationId": "bab875a1ed962fb33565ab9b48c0d494",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "刪除成功"
+                    },
+                    "404": {
+                        "description": "找不到訂單"
+                    }
+                }
+            }
+        },
+        "/api/orders/export": {
+            "get": {
+                "tags": [
+                    "Orders Export"
+                ],
+                "summary": "匯出訂單資料",
+                "operationId": "476235dc96c20935c38df3d2afc8e934",
+                "parameters": [
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "description": "匯出格式（json, csv）",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "json",
+                                "csv"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "channel_id",
+                        "in": "query",
+                        "description": "銷售渠道 id，1: momo，2: amazon，3: hktvmail",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                1,
+                                2,
+                                3
+                            ]
+                        }
+                    },
+                    {
+                        "name": "recipient_name",
+                        "in": "query",
+                        "description": "收件人名稱",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order_date_from",
+                        "in": "query",
+                        "description": "搜尋訂單日期（起始日）",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-02"
+                        }
+                    },
+                    {
+                        "name": "order_date_to",
+                        "in": "query",
+                        "description": "搜尋訂單日期（結束日）",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-08-06"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "訂單中的出貨單帶有特定狀態",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "shipped",
+                                "cancelled"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "匯出檔案下載"
+                    }
+                }
+            }
+        },
+        "/api/orders/import": {
+            "post": {
+                "tags": [
+                    "Orders Import"
+                ],
+                "summary": "匯入訂單資料",
+                "operationId": "b02ea7de1841143de1440c754970e44e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "channel",
+                                    "file"
+                                ],
+                                "properties": {
+                                    "channel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "amazon",
+                                            "hktvmall",
+                                            "momo"
+                                        ]
+                                    },
+                                    "file": {
+                                        "description": "訂單檔案（CSV / JSON）",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "匯入完成，回傳成功與失敗筆數"
+                    },
+                    "422": {
+                        "description": "檔案格式錯誤"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Orders",
+            "description": "Orders"
+        },
+        {
+            "name": "Orders Export",
+            "description": "Orders Export"
+        },
+        {
+            "name": "Orders Import",
+            "description": "Orders Import"
+        }
+    ]
+}
