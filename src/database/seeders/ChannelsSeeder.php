@@ -8,10 +8,12 @@ class ChannelsSeeder extends Seeder
 {
     public function run()
     {
-        Channel::insert([
-            ['name' => 'MOMO', 'code' => 'momo'],
-            ['name' => 'Amazon', 'code' => 'amazon'],
-            ['name' => 'HKTVmall', 'code' => 'hktvmall'],
-        ]);
+        if (Channel::count() === 0) {
+            Channel::insert([
+                ['name' => 'MOMO', 'code' => 'momo'],
+                ['name' => 'Amazon', 'code' => 'amazon'],
+                ['name' => 'HKTVmall', 'code' => 'hktvmall'],
+            ]);
+        }
     }
 }

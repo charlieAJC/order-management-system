@@ -26,52 +26,55 @@ class LargeOrderSeeder extends Seeder
             ]);
         }
 
-        $channelIds = Channel::pluck('id')->toArray();
+        if (Order::count() === 0) {
 
-        // $totalOrders = 10000;
-        $totalOrders = 100;
+            $channelIds = Channel::pluck('id')->toArray();
 
-        $bar = $this->command->getOutput()->createProgressBar($totalOrders);
-        $bar->start();
+            // $totalOrders = 10000;
+            $totalOrders = 100;
 
-        for ($i = 0; $i < $totalOrders; $i++) {
-            $order = Order::create([
-                'channel_id'        => Arr::random($channelIds),
-                'order_number'      => strtoupper($faker->bothify('ORD###??')),
-                'order_date'        => $faker->dateTimeBetween('-6 months', 'now'),
-                'recipient_name'    => $faker->name,
-                'recipient_phone'   => $faker->phoneNumber,
-                'recipient_address' => $faker->address,
-                'channel_data'      => [],
-            ]);
+            $bar = $this->command->getOutput()->createProgressBar($totalOrders);
+            $bar->start();
 
-            // 每筆訂單建立 1~3 筆出貨單
-            $shipmentCount = rand(1, 3);
-            for ($s = 0; $s < $shipmentCount; $s++) {
-                $shipment = Shipment::create([
-                    'order_id'        => $order->id,
-                    'shipment_number' => strtoupper($faker->bothify('SHP###??')),
-                    'shipping_date'   => $faker->dateTimeBetween('now', '+1 months'),
-                    'status'          => Arr::random(['pending', 'shipped', 'cancelled']),
+            for ($i = 0; $i < $totalOrders; $i++) {
+                $order = Order::create([
+                    'channel_id'        => Arr::random($channelIds),
+                    'order_number'      => strtoupper($faker->bothify('ORD###??')),
+                    'order_date'        => $faker->dateTimeBetween('-6 months', 'now'),
+                    'recipient_name'    => $faker->name,
+                    'recipient_phone'   => $faker->phoneNumber,
+                    'recipient_address' => $faker->address,
+                    'channel_data'      => [],
                 ]);
 
-                // 每筆出貨單建立 1~5 個商品
-                $itemCount = rand(1, 5);
-                for ($it = 0; $it < $itemCount; $it++) {
-                    OrderItem::create([
-                        'shipment_id'  => $shipment->id,
-                        'product_name' => $faker->word,
-                        'sku'          => strtoupper($faker->bothify('SKU###??')),
-                        'quantity'     => rand(1, 10),
-                        'unit_price'   => $faker->randomFloat(2, 10, 500),
+                // 每筆訂單建立 1~3 筆出貨單
+                $shipmentCount = rand(1, 3);
+                for ($s = 0; $s < $shipmentCount; $s++) {
+                    $shipment = Shipment::create([
+                        'order_id'        => $order->id,
+                        'shipment_number' => strtoupper($faker->bothify('SHP###??')),
+                        'shipping_date'   => $faker->dateTimeBetween('now', '+1 months'),
+                        'status'          => Arr::random(['pending', 'shipped', 'cancelled']),
                     ]);
+
+                    // 每筆出貨單建立 1~5 個商品
+                    $itemCount = rand(1, 5);
+                    for ($it = 0; $it < $itemCount; $it++) {
+                        OrderItem::create([
+                            'shipment_id'  => $shipment->id,
+                            'product_name' => $faker->word,
+                            'sku'          => strtoupper($faker->bothify('SKU###??')),
+                            'quantity'     => rand(1, 10),
+                            'unit_price'   => $faker->randomFloat(2, 10, 500),
+                        ]);
+                    }
                 }
+
+                $bar->advance();
             }
 
-            $bar->advance();
+            $bar->finish();
+            $this->command->info("\n{$totalOrders} 筆訂單資料建立完成！");
         }
-
-        $bar->finish();
-        $this->command->info("\n{$totalOrders} 筆訂單資料建立完成！");
     }
 }
