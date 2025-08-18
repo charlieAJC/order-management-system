@@ -3,7 +3,7 @@ services:
     # build:
     #   context: .
     #   dockerfile: docker/php/Dockerfile
-    image: stu610042002/order-app:1.0.0
+    image: stu610042002/order-app:latest
     container_name: order-app
     restart: always
     env_file: .env
